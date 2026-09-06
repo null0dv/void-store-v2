@@ -95,11 +95,11 @@ export function SiteFooter() {
             LINE @null.void ↗
           </a>
           <a
-            href="https://www.instagram.com/void.store/"
+            href="https://www.instagram.com/nullcraft/"
             target="_blank"
             rel="noopener noreferrer"
           >
-            INSTAGRAM ↗
+            INSTAGRAM @nullcraft ↗
           </a>
         </div>
       </div>
