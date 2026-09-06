@@ -1,157 +1,212 @@
-import type { Metadata } from 'next';
-import { Search } from 'lucide-react';
-import Link from 'next/link';
-import { ProductCard } from '@/components/product-card';
-import { SiteFooter, SiteHeader } from '@/components/site-header';
-import { SERIES_LABEL, type Series, getProducts } from '@/lib/products';
+import type { Metadata } from "next";
+import { ArrowUpRight, Search } from "lucide-react";
+import Link from "next/link";
+import { ProductCard } from "@/components/product-card";
+import { SiteFooter, SiteHeader } from "@/components/site-header";
+import { getProducts, SERIES_LABEL, type Series } from "@/lib/products";
 
-export const metadata: Metadata = { title: 'Shop', description: 'VOID.STORE — 所有商品' };
-
-const seriesTabs: Array<{ value: Series | 'all'; label: string }> = [
-  { value: 'all', label: 'ALL' },
-  { value: 'nullcraft', label: 'NULLCRAFT' },
-  { value: 'preloved', label: 'PRE-LOVED' },
-  { value: 'minerals', label: 'MINERALS' },
+export const metadata: Metadata = {
+  title: "All objects",
+  alternates: { canonical: "/products" },
+};
+const tabs = [
+  { value: "all", label: "ALL OBJECTS" },
+  { value: "nullcraft", label: "NULLCRAFT" },
+  { value: "preloved", label: "PRE-LOVED" },
+  { value: "minerals", label: "MINERALS" },
 ];
-
 const pageSize = 12;
 
-export default async function ProductsPage({ searchParams }: { searchParams: Promise<{ q?: string; series?: string; page?: string }> }) {
+export default async function ProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{
+    q?: string;
+    series?: string;
+    page?: string;
+    sort?: string;
+    available?: string;
+  }>;
+}) {
   const filters = await searchParams;
   const all = await getProducts();
-
-  const query = filters.q?.trim().toLocaleLowerCase('zh-Hant') || '';
-  const seriesFilter = filters.series as Series | undefined;
-
-  const filtered = all.filter((p) =>
-    (!seriesFilter || p.series === seriesFilter) &&
-    (!query || `${p.name} ${p.category} ${SERIES_LABEL[p.series]}`.toLocaleLowerCase('zh-Hant').includes(query))
+  const query = filters.q?.trim().toLocaleLowerCase("zh-Hant") || "";
+  const series = tabs.some(
+    (t) => t.value === filters.series && t.value !== "all",
+  )
+    ? (filters.series as Series)
+    : undefined;
+  const sort = ["price-asc", "price-desc", "newest"].includes(
+    filters.sort || "",
+  )
+    ? filters.sort!
+    : "featured";
+  const filtered = all.filter(
+    (p) =>
+      (!series || p.series === series) &&
+      (filters.available !== "1" || !p.sold) &&
+      (!query ||
+        `${p.name} ${p.category} ${SERIES_LABEL[p.series]}`
+          .toLocaleLowerCase("zh-Hant")
+          .includes(query)),
   );
-
+  if (sort === "price-asc") filtered.sort((a, b) => a.price - b.price);
+  if (sort === "price-desc") filtered.sort((a, b) => b.price - a.price);
+  if (sort === "newest")
+    filtered.sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const currentPage = Math.min(totalPages, Math.max(1, Number.parseInt(filters.page || '1', 10) || 1));
-  const products = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
-
-  const pageHref = (page: number) => {
+  const page = Math.min(
+    totalPages,
+    Math.max(1, parseInt(filters.page || "1", 10) || 1),
+  );
+  const products = filtered.slice((page - 1) * pageSize, page * pageSize);
+  function href(changes: Record<string, string | undefined>) {
     const params = new URLSearchParams();
-    if (filters.q) params.set('q', filters.q);
-    if (filters.series) params.set('series', filters.series);
-    if (page > 1) params.set('page', String(page));
-    const q = params.toString();
-    return `/products${q ? `?${q}` : ''}`;
-  };
-
-  const tabHref = (value: Series | 'all') => {
-    const params = new URLSearchParams();
-    if (filters.q) params.set('q', filters.q);
-    if (value !== 'all') params.set('series', value);
-    const q = params.toString();
-    return `/products${q ? `?${q}` : ''}`;
-  };
-
+    const values = {
+      q: filters.q,
+      series,
+      sort: sort === "featured" ? undefined : sort,
+      available: filters.available === "1" ? "1" : undefined,
+      ...changes,
+    };
+    Object.entries(values).forEach(([key, value]) => {
+      if (value) params.set(key, value);
+    });
+    return `/products${params.size ? `?${params}` : ""}`;
+  }
   return (
-    <main className="min-h-screen bg-background">
+    <main className="storefront">
       <SiteHeader />
-
-      <section className="border-b border-border bg-cream">
-        <div className="mx-auto max-w-[1280px] px-5 py-14 lg:px-8 lg:py-20">
-          <p className="font-mono text-[11px] uppercase tracking-[.22em] text-primary">
-            <Link href="/">HOME</Link> <span className="mx-2 text-muted-foreground">/</span> SHOP
+      <div id="content">
+        <section className="catalog-heading">
+          <p className="eyebrow">
+            <Link href="/">HOME</Link> / COLLECTION
           </p>
-          <div className="mt-6 flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
-            <div>
-              <p className="eyebrow">SHOP</p>
-              <h1 className="mt-3 text-4xl font-black leading-tight tracking-[-.05em] text-ink sm:text-6xl">
-                所有商品<br className="sm:hidden" />
-                <span className="text-primary">everything.</span>
-              </h1>
-              <p className="mt-5 max-w-2xl leading-7 text-muted-foreground">
-                依照系列、分類或關鍵字篩選。每件皆為單件庫存,售出即為永久缺貨。
-              </p>
-            </div>
-            <form id="search" className="relative w-full max-w-md" action="/products">
-              <Search className="absolute left-5 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+          <div>
+            <h1>
+              {series ? SERIES_LABEL[series] : "All objects"}
+              <sup>{String(filtered.length).padStart(2, "0")}</sup>
+            </h1>
+            <p>
+              從形體與質地出發。
+              <br />
+              找到與你共鳴的物件。
+            </p>
+          </div>
+        </section>
+        <section className="catalog-section">
+          <nav className="series-tabs" aria-label="商品系列">
+            {tabs.map((tab) => (
+              <Link
+                key={tab.value}
+                href={href({
+                  series: tab.value === "all" ? undefined : tab.value,
+                })}
+                aria-current={
+                  (series || "all") === tab.value ? "page" : undefined
+                }
+              >
+                {tab.label}
+                <span>
+                  {
+                    all.filter(
+                      (p) => tab.value === "all" || p.series === tab.value,
+                    ).length
+                  }
+                </span>
+              </Link>
+            ))}
+          </nav>
+          <form id="search" action="/products" className="catalog-tools">
+            {series && <input type="hidden" name="series" value={series} />}
+            <div className="catalog-search">
+              <Search size={17} />
               <input
                 name="q"
                 defaultValue={filters.q}
-                className="h-14 w-full rounded-full border border-border bg-background pl-14 pr-24 text-sm outline-none transition focus:border-primary focus:ring-4 focus:ring-primary/15"
-                placeholder="搜尋名稱 / 分類 / 系列"
+                placeholder="搜尋名稱、材質、系列"
                 aria-label="搜尋商品"
               />
-              <button className="absolute right-2 top-2 h-10 rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground transition hover:-translate-y-0.5" type="submit">
-                SEARCH
-              </button>
-            </form>
+            </div>
+            <label className="stock-filter">
+              <input
+                type="checkbox"
+                name="available"
+                value="1"
+                defaultChecked={filters.available === "1"}
+              />
+              僅顯示未售出
+            </label>
+            <label className="sort-label">
+              <span>排序</span>
+              <select aria-label="商品排序" name="sort" defaultValue={sort}>
+                <option value="featured">精選排序</option>
+                <option value="newest">最新上架</option>
+                <option value="price-asc">價格：低至高</option>
+                <option value="price-desc">價格：高至低</option>
+              </select>
+            </label>
+            <button type="submit" className="filter-submit">
+              套用 / 搜尋 <ArrowUpRight size={15} />
+            </button>
+          </form>
+          <div className="catalog-results">
+            <p>
+              {filtered.length} OBJECTS{" "}
+              <span>
+                / PAGE {page} OF {totalPages}
+              </span>
+            </p>
+            {(query ||
+              series ||
+              filters.available === "1" ||
+              sort !== "featured") && <Link href="/products">清除篩選 ×</Link>}
           </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1280px] px-5 py-12 lg:px-8 lg:py-16">
-        <div className="flex gap-2 overflow-x-auto pb-3">
-          {seriesTabs.map(({ value, label }) => {
-            const active = value === 'all' ? !filters.series : filters.series === value;
-            return (
-              <Link
-                key={value}
-                className={`shrink-0 rounded-full px-5 py-2.5 font-mono text-xs font-bold uppercase tracking-[.2em] transition ${
-                  active ? 'bg-primary text-primary-foreground' : 'border border-border bg-card text-ink hover:border-primary/40'
-                }`}
-                href={tabHref(value)}
-              >
-                {label}
+          {products.length ? (
+            <div className="product-grid">
+              {products.map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <p className="eyebrow">NO OBJECTS FOUND</p>
+              <h2>沒有找到符合條件的物件</h2>
+              <p>試試其他關鍵字，或移除篩選條件。</p>
+              <Link className="secondary-button" href="/products">
+                瀏覽所有物件 <ArrowUpRight size={16} />
               </Link>
-            );
-          })}
-        </div>
-
-        <div className="mt-9 flex items-center justify-between border-b border-border pb-5">
-          <p className="font-mono text-xs uppercase tracking-[.18em] text-muted-foreground">
-            {filtered.length} ITEMS · PAGE {currentPage} / {totalPages}
-          </p>
-          {(filters.q || filters.series) && (
-            <Link className="text-link" href="/products">CLEAR</Link>
+            </div>
           )}
-        </div>
-
-        <div className="mt-8 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => <ProductCard key={product.id} product={product} />)}
-        </div>
-
-        {!products.length && (
-          <div className="mt-12 rounded-2xl border border-border bg-card p-10 text-center">
-            <p className="font-extrabold text-ink">找不到符合條件的商品</p>
-            <Link className="text-link mt-3" href="/products">查看全部商品</Link>
-          </div>
-        )}
-
-        {totalPages > 1 && (
-          <nav className="mt-16 flex flex-wrap justify-center gap-2" aria-label="分頁">
-            {currentPage > 1 && (
-              <Link className="flex h-10 items-center justify-center rounded-full border border-border bg-card px-4 font-mono text-xs font-bold uppercase tracking-[.18em] hover:border-primary" href={pageHref(currentPage - 1)}>
-                PREV
-              </Link>
-            )}
-            {Array.from({ length: totalPages }, (_, i) => i + 1).map((page) => (
-              <Link
-                key={page}
-                className={`flex h-10 min-w-10 items-center justify-center rounded-full px-3 font-mono text-xs font-bold ${
-                  page === currentPage ? 'bg-primary text-primary-foreground' : 'border border-border bg-card hover:border-primary'
-                }`}
-                href={pageHref(page)}
-                aria-current={page === currentPage ? 'page' : undefined}
-              >
-                {page}
-              </Link>
-            ))}
-            {currentPage < totalPages && (
-              <Link className="flex h-10 items-center justify-center rounded-full border border-border bg-card px-4 font-mono text-xs font-bold uppercase tracking-[.18em] hover:border-primary" href={pageHref(currentPage + 1)}>
-                NEXT
-              </Link>
-            )}
-          </nav>
-        )}
-      </section>
-
+          {totalPages > 1 && (
+            <nav className="pagination" aria-label="商品分頁">
+              {page > 1 && (
+                <Link href={href({ page: String(page - 1) })}>← PREV</Link>
+              )}
+              {Array.from({ length: totalPages }, (_, i) => i + 1)
+                .filter(
+                  (n) => n === 1 || n === totalPages || Math.abs(n - page) <= 2,
+                )
+                .map((n, i, pages) => (
+                  <span key={n}>
+                    {i > 0 && n - pages[i - 1] > 1 && (
+                      <span className="pagination-gap">…</span>
+                    )}
+                    <Link
+                      href={href({ page: String(n) })}
+                      aria-current={n === page ? "page" : undefined}
+                    >
+                      {n}
+                    </Link>
+                  </span>
+                ))}
+              {page < totalPages && (
+                <Link href={href({ page: String(page + 1) })}>NEXT →</Link>
+              )}
+            </nav>
+          )}
+        </section>
+      </div>
       <SiteFooter />
     </main>
   );

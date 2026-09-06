@@ -21,13 +21,13 @@
 
 ## 頁面
 
-| 路徑 | 檔案 |
-|---|---|
-| `/` | `app/page.tsx` — hero + 系列卡 + 最新上架 + how it works |
-| `/products` | `app/products/page.tsx` — 系列 tabs + 搜尋 + 分頁 |
-| `/products/[slug]` | `app/products/[slug]/page.tsx` — 商品頁 + 同系列 |
-| `/upload` | `app/upload/page.tsx` — 上架表單(client) |
-| `/admin` | `app/admin/page.tsx` — 密碼登入 |
+| 路徑               | 檔案                                                     |
+| ------------------ | -------------------------------------------------------- |
+| `/`                | `app/page.tsx` — hero + 系列卡 + 最新上架 + how it works |
+| `/products`        | `app/products/page.tsx` — 系列 tabs + 搜尋 + 分頁        |
+| `/products/[slug]` | `app/products/[slug]/page.tsx` — 商品頁 + 同系列         |
+| `/upload`          | `app/upload/page.tsx` — 上架表單(client)                 |
+| `/admin`           | `app/admin/page.tsx` — 密碼登入                          |
 
 ## API
 
@@ -56,3 +56,17 @@ npm run dev
 ## 舊版位置
 
 `C:\Users\Administrator\product-upload-site\` — 沒動,可以並存。
+
+## UI refresh — 2026-09-06
+
+The storefront takes visual cues from https://partsof4.com/ (large object photography, restrained navigation, fine rules), while keeping VOID's own dark identity and existing product catalog.
+
+- Home: real catalog feature, selected objects, series index, and LINE contact.
+- Catalog: responsive grid, search, series, unsold filter, price/date sorting, and bounded pagination. Submit with 「套用 / 搜尋」; links retain current filters.
+- Detail: uncropped product imagery, sticky desktop information, and sold-aware enquiry copy.
+- Missing images: explicit placeholder; no fabricated product photography.
+- Header: replaces the broken `/cart` link with the existing LINE enquiry route. Admin remains in the footer.
+
+For live catalog previews, copy `.env.local.example` to `.env.local` and set `NEXT_PUBLIC_SANITY_PROJECT_ID` and `NEXT_PUBLIC_SANITY_DATASET`. Without these values the existing demo catalog is used. Demo photos are not included in this repository. No credentials are required to read the configured public Sanity dataset.
+
+Validation commands: `npm run build` and `npx tsc --noEmit`.
