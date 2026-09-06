@@ -1120,3 +1120,206 @@ body {
     font-size: 33px;
   }
 }
+
+/* Local preview: full-screen, manually paced object exhibition. */
+.exhibition {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  height: 100dvh;
+  min-height: 400px;
+  background: #080908;
+  color: #eeeee7;
+  isolation: isolate;
+}
+.exhibition-photo {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  display: flex;
+  justify-content: center;
+  background: #151613;
+  touch-action: pan-y;
+  animation: exhibition-reveal 0.65s ease both;
+}
+.exhibition-photo > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.exhibition::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, #0009, transparent 25%, transparent 50%, #000b),
+    linear-gradient(90deg, #0007, transparent 55%);
+}
+.exhibition-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: 28px 4%;
+}
+.exhibition-header button {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  min-height: 44px;
+  border-bottom: 1px solid #ffffff80;
+  font-size: 12px;
+  cursor: pointer;
+}
+.exhibition-edition {
+  font-size: 9px;
+  letter-spacing: 0.24em;
+}
+.exhibition-side {
+  position: absolute;
+  left: 4%;
+  top: 42%;
+  writing-mode: vertical-rl;
+  font-size: 9px;
+  letter-spacing: 0.3em;
+  color: #c6c8be;
+}
+.exhibition-caption {
+  position: absolute;
+  bottom: 120px;
+  left: 4%;
+  max-width: 75%;
+  text-shadow: 0 2px 20px #000;
+}
+.exhibition-caption > p:first-child {
+  font-size: 9px;
+  letter-spacing: 0.2em;
+}
+.exhibition-caption h1 {
+  font-family: var(--font-oswald), "Microsoft JhengHei", sans-serif;
+  font-size: clamp(27px, 4vw, 56px);
+  font-weight: 300;
+  line-height: 1.2;
+  margin: 15px 0;
+  overflow-wrap: anywhere;
+}
+.exhibition-material {
+  font-size: 10px;
+  color: #d0d3c5;
+  letter-spacing: 0.12em;
+}
+.exhibition-caption a {
+  display: inline-flex;
+  align-items: center;
+  gap: 28px;
+  margin-top: 20px;
+  min-height: 44px;
+  font-size: 12px;
+  border-bottom: 1px solid #aeb2a2;
+}
+.exhibition-footer {
+  position: absolute;
+  bottom: 0;
+  left: 4%;
+  right: 4%;
+  min-height: 85px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-top: 1px solid #ffffff40;
+  font-size: 9px;
+  letter-spacing: 0.16em;
+}
+.exhibition-footer nav {
+  display: flex;
+  gap: 24px;
+  align-items: center;
+}
+.exhibition-footer button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+.exhibition button:hover,
+.exhibition a:hover {
+  color: #c9d5b0;
+}
+.exhibition-footer i {
+  font-style: normal;
+  color: #b9bcb0;
+}
+.exhibition-replay {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 45;
+  background: #181c15;
+  border: 1px solid #788367;
+  padding: 13px 18px;
+  font-size: 11px;
+  cursor: pointer;
+}
+.exhibition-store:focus {
+  outline: none;
+}
+@keyframes exhibition-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (max-width: 600px) {
+  .exhibition-header {
+    padding: 18px 20px;
+  }
+  .exhibition-edition,
+  .exhibition-side {
+    display: none;
+  }
+  .exhibition-photo {
+    inset: 70px 0 210px;
+  }
+  .exhibition-photo > img {
+    object-fit: contain;
+  }
+  .exhibition-caption {
+    left: 20px;
+    bottom: 92px;
+    max-width: calc(100% - 40px);
+  }
+  .exhibition-caption h1 {
+    font-size: 27px;
+    margin: 8px 0;
+  }
+  .exhibition-caption a {
+    margin-top: 6px;
+  }
+  .exhibition-footer {
+    left: 20px;
+    right: 20px;
+    min-height: 70px;
+  }
+  .exhibition-footer > span:first-child {
+    display: none;
+  }
+  .exhibition-footer nav {
+    gap: 12px;
+  }
+  .exhibition-hint {
+    max-width: 115px;
+    font-size: 8px;
+    line-height: 1.8;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .exhibition-photo {
+    animation: none;
+  }
+}
