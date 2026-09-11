@@ -1199,11 +1199,29 @@ body {
 }
 .exhibition-caption h1 {
   font-family: var(--font-oswald), "Microsoft JhengHei", sans-serif;
-  font-size: clamp(27px, 4vw, 56px);
+  font-size: clamp(27px, 3.2vw, 56px);
   font-weight: 300;
-  line-height: 1.2;
+  line-height: 1.12;
   margin: 15px 0;
   overflow-wrap: anywhere;
+}
+
+/* Keep the vertical manifesto and product copy in separate desktop lanes. */
+@media (min-width: 601px) {
+  .exhibition-side {
+    top: 38%;
+  }
+
+  .exhibition-caption {
+    left: clamp(88px, 6vw, 150px);
+    width: min(62vw, 920px);
+    max-width: calc(100vw - clamp(128px, 10vw, 230px));
+  }
+
+  .exhibition-caption h1 {
+    max-width: 100%;
+    text-wrap: balance;
+  }
 }
 .exhibition-material {
   font-size: 10px;
