@@ -13,3 +13,13 @@ uploads/
 .sanity/
 dist/
 *.tsbuildinfo
+.env*
+
+/public/instagram/
+
+/dist/
+/.sanity/
+
+/docs/staged-works.html
+
+/docs/local-build.log

@@ -1,0 +1,10 @@
+public/instagram
+backups
+scripts
+docs
+data/instagram-history-index.json
+data/instagram-carousel-sources.json
+data/instagram-import.json
+
+dist
+.sanity
