@@ -1,174 +1,174 @@
-import { ExhibitionEntrance } from "@/components/exhibition-entrance";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { ExhibitionEntrance } from "@/components/exhibition-entrance";
+import { CampaignHero } from "@/components/campaign-hero";
 import { ProductCard } from "@/components/product-card";
 import { ProductImage } from "@/components/product-image";
-import { SiteFooter, SiteHeader } from "@/components/site-header";
-import { getProducts, SERIES_LABEL } from "@/lib/products";
+import { SiteHeader, SiteFooter } from "@/components/site-header";
+import { getProducts } from "@/lib/products";
 
-const collections = [
-  {
-    key: "nullcraft",
-    name: "NULLCRAFT",
-    note: "從想法到形體，獨立創作。",
-    number: "01",
-  },
-  {
-    key: "preloved",
-    name: "PRE-LOVED",
-    note: "留下時間痕跡，繼續被穿著。",
-    number: "02",
-  },
-  {
-    key: "minerals",
-    name: "MINERALS",
-    note: "自然形成，每一件都不同。",
-    number: "03",
-  },
-];
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const all = await getProducts();
+  const available = all.filter((p) => !p.sold);
+  const jewelry = available.filter((p) =>
+    /銀飾|墜飾|jewelry/i.test(p.category),
+  );
+  const minerals = available.filter((p) => p.series === "minerals");
+  const home = available.filter((p) => /居家|ceramic|家居/i.test(p.category));
   const featured =
-    all.find(
-      (p) =>
-        !p.sold &&
-        /銀飾|jewelry/i.test(p.category) &&
-        !!p.image &&
-        !p.image.startsWith("/demo/"),
-    ) ||
-    all.find(
-      (p) =>
-        !p.sold && p.series === "nullcraft" && !p.image.startsWith("/demo/"),
-    ) ||
-    all.find((p) => !p.sold) ||
-    all[0];
-  const latest = all.filter((p) => !p.sold).slice(0, 4);
+    jewelry.find((p) => p.image && !p.image.startsWith("/demo/")) ||
+    available[0];
+  const categories = [
+    {
+      title: "Silver objects",
+      label: "銀飾",
+      q: "銀飾",
+      items: jewelry.filter((p) => /銀飾/i.test(p.category)),
+    },
+    {
+      title: "Pendants",
+      label: "墜飾",
+      q: "墜飾",
+      items: jewelry.filter((p) => /墜飾/i.test(p.category)),
+    },
+    { title: "Minerals", label: "天然礦石", q: "", items: minerals },
+    { title: "Living objects", label: "家居物件", q: "居家", items: home },
+  ];
+  const other = available
+    .filter((p) => !jewelry.some((j) => j.id === p.id))
+    .slice(0, 4);
+  const exhibition = [
+    ...jewelry,
+    ...available.filter((p) => !jewelry.some((j) => j.id === p.id)),
+  ]
+    .filter((p) => p.image && !p.image.startsWith("/demo/"))
+    .slice(0, 6);
+  const material = minerals[0] || jewelry[1];
   return (
-    <ExhibitionEntrance
-      products={all
-        .filter((p) => !p.sold && p.image && !p.image.startsWith("/demo/"))
-        .sort(
-          (a, b) =>
-            Number(/銀飾|墜飾|jewelry/i.test(b.category)) -
-            Number(/銀飾|墜飾|jewelry/i.test(a.category)),
-        )
-        .slice(0, 6)}
-    >
-      <main className="storefront">
+    <ExhibitionEntrance products={exhibition}>
+      <main className="storefront curated-home">
         <SiteHeader />
         <div id="content">
-          <section className="editorial-hero">
-            <div className="hero-copy">
-              <p className="eyebrow">INDEPENDENT OBJECTS & SELECTED FINDS</p>
-              <h1>
-                Objects
-                <br />
-                from the
-                <br />
-                <span>void.</span>
-              </h1>
-              <p className="hero-description">
-                形體、質地、時間。
-                <br />
-                為日常留下不尋常的物件。
-              </p>
-              <Link className="primary-button" href="/products">
-                探索所有物件 <ArrowUpRight size={18} />
-              </Link>
-              <a className="hero-scroll" href="#selected">
-                SCROLL TO EXPLORE <ArrowDown size={14} />
-              </a>
+          {featured && <CampaignHero product={featured} />}
+          <section className="discovery-section">
+            <div className="discovery-heading">
+              <p className="eyebrow">FIND YOUR CONNECTION</p>
+              <h2>Objects to live with.</h2>
+              <p>從佩戴的飾物，到日常中的一角。</p>
             </div>
-            {featured && (
-              <Link className="hero-object" href={`/products/${featured.slug}`}>
-                <div className="hero-image">
-                  <ProductImage
-                    src={featured.image}
-                    alt={featured.name}
-                    priority
-                  />
-                </div>
-                <span className="hero-image-label">
-                  THE SELECTED OBJECT / 001
-                </span>
-                <div className="hero-caption">
-                  <div>
-                    <span>{SERIES_LABEL[featured.series]}</span>
-                    <h2>{featured.name}</h2>
-                  </div>
-                  <span className="hero-arrow">
-                    <ArrowUpRight size={24} />
-                  </span>
-                </div>
-              </Link>
-            )}
-          </section>
-          <div className="collection-strip">
-            <span>A STUDY IN FORM & MATERIAL</span>
-            <span>HANDMADE / PRE-LOVED / MINERALS</span>
-            <span>CURATED BY _NULL</span>
-          </div>
-          <section id="selected" className="store-section">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">THE SELECTION / 精選物件</p>
-                <h2>
-                  Selected objects
-                  <span> ({String(latest.length).padStart(2, "0")})</span>
-                </h2>
-              </div>
-              <Link className="text-link" href="/products">
-                VIEW ALL <ArrowUpRight size={16} />
-              </Link>
-            </div>
-            <div className="product-grid">
-              {latest.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+            <div className="discovery-grid">
+              {categories
+                .filter((c) => c.items.length)
+                .map((c, i) => (
+                  <Link
+                    key={c.title}
+                    className="discovery-card"
+                    href={
+                      c.q
+                        ? `/products?q=${encodeURIComponent(c.q)}`
+                        : "/products?series=minerals"
+                    }
+                  >
+                    <div>
+                      <ProductImage src={c.items[0].image} alt={c.label} />
+                      <span>0{i + 1}</span>
+                    </div>
+                    <h3>
+                      {c.title}
+                      <ArrowUpRight size={17} />
+                    </h3>
+                    <p>
+                      {c.label} <span>{c.items.length} OBJECTS</span>
+                    </p>
+                  </Link>
+                ))}
             </div>
           </section>
-          <section className="collections-section">
-            <div className="section-heading">
-              <div>
-                <p className="eyebrow">THREE WORLDS / 三個系列</p>
-                <h2>Follow your curiosity.</h2>
-              </div>
-            </div>
-            <div className="collection-list">
-              {collections.map((collection) => (
-                <Link
-                  key={collection.key}
-                  href={`/products?series=${collection.key}`}
-                >
-                  <span className="collection-number">{collection.number}</span>
-                  <h3>{collection.name}</h3>
-                  <p>{collection.note}</p>
-                  <ArrowUpRight size={25} />
+          {jewelry.length > 0 && (
+            <section className="store-section curated-products">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">01 / WEARABLE OBJECTS</p>
+                  <h2>Silver & stone</h2>
+                </div>
+                <Link className="text-link" href="/products?series=nullcraft">
+                  探索 NULLCRAFT <ArrowUpRight size={16} />
                 </Link>
-              ))}
-            </div>
-          </section>
-          <section className="about-section" id="about">
-            <p className="eyebrow">THE VOID PERSPECTIVE</p>
+              </div>
+              <div className="product-grid">
+                {jewelry.slice(0, 4).map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            </section>
+          )}
+          {material && (
+            <section className="material-story">
+              <Link
+                className="material-image"
+                href={`/products/${material.slug}`}
+              >
+                <ProductImage src={material.image} alt={material.name} />
+                <span>
+                  VIEW OBJECT <ArrowUpRight size={17} />
+                </span>
+              </Link>
+              <div className="material-copy">
+                <p className="eyebrow">A STUDY IN MATERIAL</p>
+                <h2>
+                  Raw matter.
+                  <br />
+                  <span>Quiet presence.</span>
+                </h2>
+                <p>
+                  保留紋理，留住不規則。
+                  <br />
+                  從礦石的自然形態，看見物件本來的樣子。
+                </p>
+                <Link className="text-link" href={`/products/${material.slug}`}>
+                  {material.name} <ArrowUpRight size={17} />
+                </Link>
+              </div>
+            </section>
+          )}
+          {other.length > 0 && (
+            <section className="store-section curated-products">
+              <div className="section-heading">
+                <div>
+                  <p className="eyebrow">02 / BEYOND JEWELRY</p>
+                  <h2>For your space</h2>
+                </div>
+                <Link className="text-link" href="/products">
+                  所有物件 <ArrowUpRight size={16} />
+                </Link>
+              </div>
+              <div className="product-grid">
+                {other.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+            </section>
+          )}
+          <section className="commission-section">
             <div>
-              <h2>
-                Nothing filler.
-                <br />
-                <span>Everything considered.</span>
-              </h2>
+              <p className="eyebrow">A CONVERSATION, THEN AN OBJECT.</p>
+              <h2>Something personal.</h2>
+            </div>
+            <div>
               <p>
-                手作的紋理、舊物的痕跡、礦石的原始形態。
+                喜歡一件作品，或想聊聊訂製？
                 <br />
-                VOID.STORE 收集有個性的物件，讓它們找到下一段日常。
+                將商品名稱傳給我們，一起確認材質、尺寸與製作時間。
               </p>
               <a
-                className="text-link"
+                className="secondary-button"
                 href="https://line.me/R/ti/p/@null.void"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                找到喜歡的物件？透過 LINE 詢問 <ArrowRight size={16} />
+                透過 LINE 聊聊 <ArrowUpRight size={17} />
               </a>
             </div>
           </section>

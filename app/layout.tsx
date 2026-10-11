@@ -1,23 +1,32 @@
 import type { Metadata } from "next";
-import { DM_Mono, Inter, Oswald } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "600", "700", "800"],
+const inter = localFont({
+  src: [
+    { path: "./fonts/inter-400.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/inter-600.ttf", weight: "600", style: "normal" },
+    { path: "./fonts/inter-700.ttf", weight: "700", style: "normal" },
+    { path: "./fonts/inter-800.ttf", weight: "800", style: "normal" },
+  ],
   variable: "--font-inter",
   display: "swap",
 });
-
-const oswald = Oswald({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
+const oswald = localFont({
+  src: [
+    { path: "./fonts/oswald-300.ttf", weight: "300", style: "normal" },
+    { path: "./fonts/oswald-400.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/oswald-500.ttf", weight: "500", style: "normal" },
+  ],
   variable: "--font-oswald",
   display: "swap",
 });
-const dmMono = DM_Mono({
-  subsets: ["latin"],
-  weight: ["300", "400", "500"],
+const dmMono = localFont({
+  src: [
+    { path: "./fonts/dm-mono-300.ttf", weight: "300", style: "normal" },
+    { path: "./fonts/dm-mono-400.ttf", weight: "400", style: "normal" },
+    { path: "./fonts/dm-mono-500.ttf", weight: "500", style: "normal" },
+  ],
   variable: "--font-dm-mono",
   display: "swap",
 });

@@ -1341,3 +1341,323 @@ body {
     animation: none;
   }
 }
+
+/* Arrowtown-inspired local concept: keep VOID's identity and separate collection stories. */
+.campaign-hero {
+  position: relative;
+  min-height: 620px;
+  height: 76vh;
+  max-height: 850px;
+  overflow: hidden;
+  background: #252720;
+  isolation: isolate;
+}
+.campaign-image {
+  position: absolute;
+  inset: 0 0 0 28%;
+  z-index: -2;
+  overflow: hidden;
+}
+.campaign-image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  animation: campaign-drift 18s ease-in-out infinite alternate;
+}
+.campaign-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #11130ffc 5%, #11130fc4 32%, transparent 68%),
+    linear-gradient(0deg, #10120fa6, transparent 30%);
+  pointer-events: none;
+}
+.campaign-copy {
+  padding: 100px 6% 80px;
+  max-width: 680px;
+}
+.campaign-copy h1 {
+  font-family: var(--font-oswald), sans-serif;
+  text-transform: uppercase;
+  font-weight: 300;
+  font-size: clamp(58px, 6.2vw, 92px);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  margin: 28px 0;
+}
+.campaign-copy > p:not(.eyebrow) {
+  font-size: 13px;
+  line-height: 2;
+  color: #bcc0b1;
+  margin-bottom: 30px;
+}
+.campaign-bottom {
+  position: absolute;
+  bottom: 20px;
+  left: 6%;
+  right: 4%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  color: #cdd1c1;
+}
+.campaign-bottom button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 70px;
+  min-height: 44px;
+  cursor: pointer;
+}
+.motion-paused .campaign-image > img {
+  animation-play-state: paused;
+}
+@keyframes campaign-drift {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+.discovery-section {
+  padding: 75px 4% 65px;
+  background: #191c16;
+}
+.discovery-heading {
+  text-align: center;
+  margin-bottom: 44px;
+}
+.discovery-heading h2 {
+  font-family: var(--font-oswald), sans-serif;
+  text-transform: uppercase;
+  font-weight: 300;
+  font-size: 40px;
+  margin: 16px 0;
+}
+.discovery-heading > p:last-child {
+  font-size: 12px;
+  color: #aeb4a1;
+  letter-spacing: 0.08em;
+}
+.discovery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+.discovery-card > div {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #23271e;
+}
+.discovery-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 0.6s;
+}
+.discovery-card:hover img {
+  transform: scale(1.035);
+}
+.discovery-card > div > span {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  font-size: 10px;
+  background: #10140ccc;
+  padding: 6px 9px;
+}
+.discovery-card h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-oswald), sans-serif;
+  font-size: 25px;
+  font-weight: 300;
+  text-transform: uppercase;
+  margin: 18px 0 8px;
+}
+.discovery-card > p {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #abb39e;
+}
+.discovery-card > p > span {
+  font-size: 8px;
+}
+.curated-products .section-heading {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 26px;
+}
+.curated-home .product-image-frame {
+  aspect-ratio: 1;
+}
+.curated-products {
+  padding-top: 72px;
+  padding-bottom: 80px;
+}
+.material-story {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  min-height: 540px;
+  background: #22271e;
+}
+.material-image {
+  position: relative;
+  min-height: 500px;
+  background: #151a13;
+  overflow: hidden;
+}
+.material-image > img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: contain;
+}
+.material-image > span {
+  position: absolute;
+  bottom: 25px;
+  left: 30px;
+  display: flex;
+  gap: 25px;
+  align-items: center;
+  padding: 12px 16px;
+  background: #11170ed9;
+  font-size: 10px;
+  letter-spacing: 0.13em;
+}
+.material-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 60px 12%;
+}
+.material-copy h2,
+.commission-section h2 {
+  font-family: var(--font-oswald), sans-serif;
+  font-weight: 300;
+  text-transform: uppercase;
+  font-size: clamp(36px, 4vw, 60px);
+  line-height: 1.15;
+  margin: 25px 0;
+}
+.material-copy h2 span {
+  color: #aab899;
+}
+.material-copy > p:not(.eyebrow) {
+  font-size: 13px;
+  line-height: 2.2;
+  color: #bec6b1;
+  margin-bottom: 30px;
+}
+.commission-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 50px;
+  padding: 70px 6%;
+  border-block: 1px solid var(--border);
+  background: #191d16;
+}
+.commission-section h2 {
+  font-size: 40px;
+  margin-bottom: 0;
+}
+.commission-section > div > p:not(.eyebrow) {
+  font-size: 13px;
+  line-height: 2;
+  color: #b4bda8;
+  margin-bottom: 25px;
+}
+@media (max-width: 700px) {
+  .campaign-hero {
+    height: auto;
+    min-height: 670px;
+  }
+  .campaign-image {
+    inset: 0 0 220px;
+  }
+  .campaign-hero::after {
+    background: linear-gradient(
+      0deg,
+      #11130f 12%,
+      #11130fe0 32%,
+      transparent 66%
+    );
+  }
+  .campaign-copy {
+    padding: 330px 22px 70px;
+  }
+  .campaign-copy h1 {
+    font-size: 48px;
+    margin: 17px 0;
+  }
+  .campaign-copy h1 br {
+    display: none;
+  }
+  .campaign-copy > p:not(.eyebrow) {
+    font-size: 12px;
+    margin-bottom: 18px;
+  }
+  .campaign-bottom {
+    left: 22px;
+    right: 22px;
+    bottom: 10px;
+    font-size: 8px;
+  }
+  .discovery-section {
+    padding: 45px 20px;
+  }
+  .discovery-heading h2 {
+    font-size: 32px;
+  }
+  .discovery-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 14px;
+  }
+  .discovery-card h3 {
+    font-size: 21px;
+  }
+  .discovery-card > p {
+    font-size: 9px;
+  }
+  .curated-products {
+    padding: 48px 20px;
+  }
+  .material-story {
+    grid-template-columns: 1fr;
+  }
+  .material-image {
+    min-height: 370px;
+  }
+  .material-copy {
+    padding: 40px 24px;
+  }
+  .material-copy h2 {
+    font-size: 42px;
+  }
+  .commission-section {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 45px 24px;
+  }
+  .commission-section h2 {
+    font-size: 34px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campaign-image > img {
+    animation: none;
+  }
+  .campaign-bottom button {
+    display: none;
+  }
+}
