@@ -83,7 +83,7 @@ export default async function Home() {
           </p>
           <a
             className="art-button"
-            href="https://line.me/R/ti/p/@null.void"
+            href="https://www.instagram.com/nullcraft/"
             target="_blank"
             rel="noopener noreferrer"
           >

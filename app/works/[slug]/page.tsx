@@ -41,7 +41,7 @@ export default async function Work({
           <p className="art-description">{work.description}</p>
           <a
             className="art-button"
-            href="https://line.me/R/ti/p/@null.void"
+            href="https://www.instagram.com/nullcraft/"
             target="_blank"
             rel="noopener noreferrer"
           >

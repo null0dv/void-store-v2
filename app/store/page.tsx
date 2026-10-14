@@ -164,11 +164,11 @@ export default async function Home() {
               </p>
               <a
                 className="secondary-button"
-                href="https://line.me/R/ti/p/@null.void"
+                href="https://www.instagram.com/nullcraft/"
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                透過 LINE 聊聊 <ArrowUpRight size={17} />
+                透過 Instagram 聊聊 <ArrowUpRight size={17} />
               </a>
             </div>
           </section>

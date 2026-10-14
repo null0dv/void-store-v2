@@ -39,7 +39,7 @@ export function SiteHeader() {
             </Link>
             <a
               className="contact-link"
-              href="https://line.me/R/ti/p/@null.void"
+              href="https://www.instagram.com/nullcraft/"
               target="_blank"
               rel="noopener noreferrer"
             >
@@ -87,13 +87,6 @@ export function SiteFooter() {
         </div>
         <div>
           <p className="eyebrow">GET IN TOUCH</p>
-          <a
-            href="https://line.me/R/ti/p/@null.void"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            LINE @null.void ↗
-          </a>
           <a
             href="https://www.instagram.com/nullcraft/"
             target="_blank"

@@ -12,7 +12,7 @@ export function ArtHeader() {
         <Link href="/studio">ADMIN ↗</Link>
       </nav>
       <a
-        href="https://line.me/R/ti/p/@null.void"
+        href="https://www.instagram.com/nullcraft/"
         target="_blank"
         rel="noopener noreferrer"
       >
@@ -29,13 +29,6 @@ export function ArtFooter() {
         CONVERSATION.
       </p>
       <div>
-        <a
-          href="https://line.me/R/ti/p/@null.void"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          LINE @null.void ↗
-        </a>
         <a
           href="https://www.instagram.com/nullcraft/"
           target="_blank"

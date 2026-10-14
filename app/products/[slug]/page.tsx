@@ -115,19 +115,19 @@ export default async function ProductDetailPage({
               </p>
               <p className="mt-4 whitespace-pre-line leading-8 text-ink">
                 {product.description.trim() ||
-                  "此物件的詳細說明尚未提供，尺寸、材質與出貨資訊請透過 LINE 詢問。"}
+                  "此物件的詳細說明尚未提供，尺寸、材質與出貨資訊請透過 Instagram 詢問。"}
               </p>
             </div>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <a
                 className="primary-button"
-                href="https://line.me/R/ti/p/@null.void"
+                href="https://www.instagram.com/nullcraft/"
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <MessageCircle className="h-4 w-4" />{" "}
-                {product.sold ? "詢問類似物件" : "透過 LINE 詢問此物件"}
+                {product.sold ? "詢問類似物件" : "透過 Instagram 詢問此物件"}
               </a>
               <Link className="secondary-button" href="/products">
                 <ArrowUpRight className="h-4 w-4" /> BACK TO SHOP
