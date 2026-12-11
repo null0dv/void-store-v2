@@ -3,6 +3,8 @@ import { cache } from "react";
 import { sanityClient, sanityImageUrl } from "./sanity";
 export type Artwork = {
   id: string;
+  /** Archive number, oldest work = NC-0001. Display only. */
+  no: string;
   slug: string;
   title: string;
   titleEn?: string;
@@ -39,7 +41,7 @@ type Doc = {
 export const getArtworks = cache(async function getArtworks(): Promise<
   Artwork[]
 > {
-  const local: Artwork[] = imported.posts.map((p) => ({
+  const local: Omit<Artwork, "no">[] = imported.posts.map((p) => ({
     id: p.id,
     slug: p.id,
     title: p.title,
@@ -60,10 +62,10 @@ export const getArtworks = cache(async function getArtworks(): Promise<
       );
   } catch (error) {
     console.error("Artwork CMS unavailable; serving captured archive", error);
-    return local;
+    return numbered(local);
   }
   const migrated = new Set(docs.map((d) => d.sourceId).filter(Boolean));
-  return [
+  return numbered([
     ...docs
       .filter((d) => !d.hidden && d.slug)
       .map((d) => ({
@@ -87,5 +89,11 @@ export const getArtworks = cache(async function getArtworks(): Promise<
           .filter((im) => im.src),
       })),
     ...local.filter((p) => !migrated.has(p.id)),
-  ];
+  ]);
 });
+function numbered(list: Omit<Artwork, "no">[]): Artwork[] {
+  return list.map((w, i) => ({
+    ...w,
+    no: "NC-" + String(list.length - i).padStart(4, "0"),
+  }));
+}

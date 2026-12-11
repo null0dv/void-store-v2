@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArtHeader, ArtFooter } from "@/components/art-header";
 import { getArtworks } from "@/lib/artworks";
+import { RecordCard } from "@/components/record-card";
 export const dynamic = "force-dynamic";
 export async function generateMetadata({
   params,
@@ -30,9 +31,10 @@ export default async function Work({
       <ArtHeader />
       <section className="art-detail">
         <div className="art-detail-copy">
-          <Link href="/works">← ALL WORKS</Link>
+          <Link href="/works">← ALL RECORDS</Link>
+          <RecordCard work={work} />
           <p className="art-eyebrow">
-            {work.category} / {work.status.toUpperCase()}
+            {work.no} / {work.category} / {work.status.toUpperCase()}
           </p>
           <h1>{work.titleEn || work.title}</h1>
           {work.descriptionEn && (

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArtHeader, ArtFooter } from "@/components/art-header";
 import { getArtworks } from "@/lib/artworks";
+import { ArchiveCard } from "@/components/archive-card";
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const works = await getArtworks();
@@ -36,28 +37,20 @@ export default async function Home() {
           </Link>
         )}
       </section>
-      <section className="art-selected">
+      <section className="art-selected nc-selected">
         <div className="art-section-heading">
           <div>
             <p className="art-eyebrow">OBJECTS / STUDIES / COMMISSIONS</p>
-            <h2>SELECTED WORKS.</h2>
+            <h2>SELECTED RECORDS.</h2>
           </div>
           <Link href="/works">COMPLETE ARCHIVE ↗</Link>
         </div>
-        <div className="art-selected-grid">
+        <div className="nc-grid">
           {works
             .filter((w) => w.category !== "Journal")
             .slice(0, 4)
-            .map((w) => (
-              <Link className="art-pin" key={w.id} href={"/works/" + w.slug}>
-                <img
-                  src={w.images[0]?.preview || w.images[0]?.src}
-                  alt={w.title}
-                  loading="lazy"
-                />
-                <small>{w.category}</small>
-                <h3>{w.titleEn || w.title} ↗</h3>
-              </Link>
+            .map((w, i) => (
+              <ArchiveCard key={w.id} work={w} index={i} />
             ))}
         </div>
       </section>

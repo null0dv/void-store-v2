@@ -9,12 +9,12 @@ export default async function Works() {
     <main className="art-site">
       <ArtHeader />
       <section className="art-archive-page">
-        <p className="art-eyebrow">THE CONTINUING ARCHIVE</p>
+        <p className="art-eyebrow">NULLCRAFT DIGITAL ARCHIVE / 數位典藏</p>
         <h1>
-          WORKS &<br />
-          EXPLORATIONS.
+          THE ARCHIVE<br />
+          OF OBJECTS.
         </h1>
-        <p>作品、草圖與材料的持續紀錄。點開每件作品，看更多照片與原始內文。</p>
+        <p>每件作品一張典藏卡。點開卡片翻到背面，看作品履歷與全部照片。</p>
         <ArtArchive works={works} />
       </section>
       <ArtFooter />
