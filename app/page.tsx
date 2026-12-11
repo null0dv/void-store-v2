@@ -27,6 +27,9 @@ export default async function Home() {
           <Link className="art-button" href="/works">
             EXPLORE THE ARCHIVE ↗
           </Link>
+          <Link className="art-button nc-hero-draw" href="/works?draw=1">
+            ⟳ 抽一張典藏 / DRAW A RECORD
+          </Link>
         </div>
         {hero && (
           <Link className="art-hero-image" href={"/works/" + hero.slug}>

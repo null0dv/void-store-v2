@@ -92,6 +92,57 @@ export function useTilt<T extends HTMLElement>() {
   return ref;
 }
 
+/** The front of a card: number, photo, category, title, code. */
+export function CardFront({
+  work,
+  eager = false,
+  large = false,
+}: {
+  work: Artwork;
+  eager?: boolean;
+  large?: boolean;
+}) {
+  const image = work.images[0];
+  const Title = large ? "h2" : "h3";
+  return (
+    <>
+      <span className="nc-card__frame" aria-hidden="true" />
+      <div className="nc-card__head">
+        <b>{work.no.replace("NC-", "")}</b>
+        <span>
+          NC
+          <br />
+          ARCHIVE
+        </span>
+      </div>
+      <div className="nc-card__photo">
+        {image && (
+          <img
+            src={large ? image.src : image.preview || image.src}
+            alt={large ? image.alt || work.title : ""}
+            loading={eager ? "eager" : "lazy"}
+          />
+        )}
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="66" y1="0" x2="100" y2="36" />
+        </svg>
+        <span className="nc-card__rec" aria-hidden="true">
+          ● REC {work.no.replace("NC-", "")}
+        </span>
+      </div>
+      <small className="nc-card__cat">
+        {work.category.toUpperCase()} · {categoryZh[work.category] || work.category}
+      </small>
+      <Title className="nc-card__title">{work.title}</Title>
+      <div className="nc-card__foot">
+        <Barcode seed={work.no} className="nc-barcode" />
+        <span>{String(work.images.length).padStart(2, "0")} PH</span>
+      </div>
+      <span className="nc-card__sheen" aria-hidden="true" />
+    </>
+  );
+}
+
 export function ArchiveCard({
   work,
   index = 0,
@@ -102,8 +153,6 @@ export function ArchiveCard({
   eager?: boolean;
 }) {
   const ref = useTilt<HTMLAnchorElement>();
-  const image = work.images[0];
-  const digits = work.no.replace("NC-", "");
   return (
     <Link
       ref={ref}
@@ -113,36 +162,7 @@ export function ArchiveCard({
       aria-label={`${work.no} ${work.title}`}
     >
       <div className="nc-card__body">
-        <span className="nc-card__frame" aria-hidden="true" />
-        <div className="nc-card__head">
-          <b>{digits}</b>
-          <span>
-            NC
-            <br />
-            ARCHIVE
-          </span>
-        </div>
-        <div className="nc-card__photo">
-          {image && (
-            <img
-              src={image.preview || image.src}
-              alt=""
-              loading={eager ? "eager" : "lazy"}
-            />
-          )}
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            <line x1="66" y1="0" x2="100" y2="36" />
-          </svg>
-        </div>
-        <small className="nc-card__cat">
-          {work.category.toUpperCase()} · {categoryZh[work.category] || work.category}
-        </small>
-        <h3 className="nc-card__title">{work.title}</h3>
-        <div className="nc-card__foot">
-          <Barcode seed={work.no} className="nc-barcode" />
-          <span>{String(work.images.length).padStart(2, "0")} PH</span>
-        </div>
-        <span className="nc-card__sheen" aria-hidden="true" />
+        <CardFront work={work} eager={eager} />
       </div>
     </Link>
   );

@@ -445,3 +445,367 @@
     margin: 0;
   }
 }
+
+/* ================= tech × retro layer ================= */
+/* CRT scanlines + faint grain over every photo */
+.nc-card__photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.22) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, 0.45) 100%);
+  mix-blend-mode: multiply;
+}
+.nc-card__photo img {
+  filter: saturate(0.82) contrast(1.08) sepia(0.12);
+}
+.nc-card:hover .nc-card__photo img {
+  filter: saturate(1) contrast(1.08) sepia(0);
+}
+/* tiny recorder label, like a camcorder overlay */
+.nc-card__rec {
+  position: absolute;
+  left: 6px;
+  bottom: 5px;
+  z-index: 2;
+  font-family: var(--font-dm-mono), monospace;
+  font-size: 7.5px;
+  letter-spacing: 0.14em;
+  color: #ecd29a;
+  text-shadow: 0 0 6px rgba(236, 210, 154, 0.7);
+  opacity: 0.85;
+}
+.nc-card__rec::first-letter {
+  color: #ff5a3c;
+}
+.nc-card:hover .nc-card__rec {
+  animation: nc-blink 1s steps(2) infinite;
+}
+/* phosphor glow on the record number */
+.nc-card__head b {
+  text-shadow: 0 0 14px rgba(236, 232, 222, 0.18);
+}
+.nc-card:hover .nc-card__head b {
+  color: #fff6dd;
+  text-shadow:
+    0 0 10px rgba(236, 210, 154, 0.55),
+    1px 0 rgba(255, 90, 60, 0.35),
+    -1px 0 rgba(80, 200, 255, 0.3);
+}
+@keyframes nc-blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* database query line above the archive */
+.nc-query {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  margin: 34px 0 8px;
+  padding: 12px 14px;
+  border: 1px solid #3b392f;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    #0d0d0b;
+  font-family: var(--font-dm-mono), monospace;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  color: #9fd3a8;
+  text-shadow: 0 0 8px rgba(159, 211, 168, 0.35);
+  overflow-wrap: anywhere;
+}
+.nc-query b {
+  font-weight: 400;
+  color: #c9a55a;
+  text-shadow: 0 0 8px rgba(201, 165, 90, 0.4);
+}
+.nc-caret {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.05em;
+  margin-left: 4px;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: nc-blink 1s steps(2) infinite;
+}
+.nc-counter {
+  text-shadow: 0 0 24px rgba(201, 165, 90, 0.35);
+}
+
+.nc-draw-button,
+.nc-hero-draw {
+  font-family: var(--font-dm-mono), monospace;
+  letter-spacing: 0.12em;
+}
+.nc-draw-button {
+  min-height: 44px;
+  padding: 0 18px;
+  background: #c9a55a;
+  color: #11110f;
+  border: 0;
+  font-size: 11px;
+  cursor: pointer;
+  box-shadow: 0 0 0 rgba(201, 165, 90, 0);
+  transition: box-shadow 0.3s, transform 0.2s;
+}
+.nc-draw-button:hover:not(:disabled) {
+  box-shadow: 0 0 24px rgba(201, 165, 90, 0.5);
+  transform: translateY(-1px);
+}
+.nc-draw-button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.nc-hero-draw {
+  margin-left: 12px;
+  border-color: #c9a55a !important;
+  color: #ecd29a !important;
+}
+
+/* ================= the draw overlay ================= */
+.nc-draw {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: 1fr auto;
+  align-items: center;
+  gap: 24px 48px;
+  padding: 5vh 6vw;
+  background: radial-gradient(ellipse at 65% 45%, #1d1b15 0%, #070706 70%);
+  color: #ece8de;
+  animation: nc-fade 0.35s ease both;
+}
+.nc-draw__crt {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.03) 0 1px, transparent 1px 3px),
+    radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.6) 100%);
+  animation: nc-flicker 4s steps(1) infinite;
+}
+.nc-draw__term {
+  align-self: center;
+  justify-self: end;
+  width: min(100%, 440px);
+  font-family: var(--font-dm-mono), monospace;
+  font-size: 13px;
+  line-height: 2;
+  color: #9fd3a8;
+  text-shadow: 0 0 8px rgba(159, 211, 168, 0.4);
+}
+.nc-draw__term p {
+  margin: 0;
+  animation: nc-type 0.4s steps(12) both;
+}
+.nc-draw__term p:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.nc-draw__term p:nth-child(3) {
+  animation-delay: 0.5s;
+}
+.nc-draw__term p:nth-child(4) {
+  animation-delay: 0.75s;
+}
+.nc-draw__term b {
+  font-weight: 400;
+  color: #ecd29a;
+}
+.nc-draw__roll b {
+  font-family: var(--font-oswald), sans-serif;
+  font-size: 30px;
+  letter-spacing: 0.04em;
+  vertical-align: -4px;
+}
+.nc-draw__match {
+  color: #ecd29a;
+}
+.nc-draw__stage {
+  justify-self: start;
+  width: min(100%, 360px);
+  perspective: 1400px;
+}
+.nc-draw__card {
+  width: 100%;
+  opacity: 1;
+  translate: 0 0;
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.7))
+    drop-shadow(0 0 30px rgba(201, 165, 90, 0.12));
+}
+.nc-draw__card.phase-scan .nc-flip {
+  animation: nc-shuffle 0.85s ease-in-out infinite alternate;
+}
+.nc-draw__card.phase-done {
+  filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.7))
+    drop-shadow(0 0 40px rgba(201, 165, 90, 0.28));
+}
+.nc-draw__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+}
+.nc-draw__actions a,
+.nc-draw__actions button {
+  min-height: 46px;
+  display: inline-flex;
+  align-items: center;
+  padding: 0 20px;
+  border: 1px solid #77786b;
+  background: transparent;
+  color: #ece8de;
+  font-family: var(--font-dm-mono), monospace;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  cursor: pointer;
+}
+.nc-draw__actions .nc-draw__go {
+  background: #c9a55a;
+  border-color: #c9a55a;
+  color: #11110f;
+}
+.nc-draw__actions button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+/* card cover (the back you see before it flips) */
+.nc-cover {
+  display: grid;
+  place-items: center;
+  background:
+    repeating-linear-gradient(0deg, rgba(201, 165, 90, 0.05) 0 1px, transparent 1px 4px),
+    #0b0b0a;
+}
+.nc-cover__ring {
+  position: absolute;
+  width: 82%;
+  fill: none;
+  stroke: #c9a55a;
+  stroke-width: 0.8;
+  opacity: 0.7;
+}
+.nc-cover__ring circle:first-child {
+  stroke-dasharray: 2 5;
+  transform-origin: center;
+  animation: nc-spin 6s linear infinite;
+}
+.nc-cover__mark {
+  position: relative;
+  text-align: center;
+}
+.nc-cover__mark b {
+  display: block;
+  font-family: var(--font-oswald), sans-serif;
+  font-weight: 500;
+  font-size: 72px;
+  line-height: 1;
+  color: #c9a55a;
+  text-shadow: 0 0 22px rgba(201, 165, 90, 0.5);
+}
+.nc-cover__mark span {
+  display: block;
+  margin-top: 10px;
+  font-family: var(--font-dm-mono), monospace;
+  font-size: 8.5px;
+  letter-spacing: 0.2em;
+  color: #b9b2a2;
+}
+.nc-cover__scan {
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  height: 22%;
+  top: -22%;
+  background: linear-gradient(transparent, rgba(236, 210, 154, 0.16), transparent);
+  animation: nc-scan 1.1s linear infinite;
+}
+@keyframes nc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes nc-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes nc-shuffle {
+  from {
+    transform: rotateY(-14deg) rotateZ(-1.5deg) translateY(4px);
+  }
+  to {
+    transform: rotateY(14deg) rotateZ(1.5deg) translateY(-6px);
+  }
+}
+@keyframes nc-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes nc-scan {
+  to {
+    top: 100%;
+  }
+}
+@keyframes nc-flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 0.85;
+  }
+  42% {
+    opacity: 1;
+  }
+}
+@media (max-width: 760px) {
+  .nc-draw {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto auto;
+    align-content: center;
+    gap: 18px;
+    padding: 20px;
+    overflow-y: auto;
+  }
+  .nc-draw__term {
+    justify-self: center;
+    font-size: 11px;
+    line-height: 1.8;
+  }
+  .nc-draw__roll b {
+    font-size: 22px;
+  }
+  .nc-draw__stage {
+    justify-self: center;
+    width: min(72vw, 300px);
+  }
+  .nc-hero-draw {
+    margin-left: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nc-draw,
+  .nc-draw__crt,
+  .nc-draw__term p,
+  .nc-cover__ring circle,
+  .nc-cover__scan,
+  .nc-draw__card .nc-flip,
+  .nc-caret,
+  .nc-card:hover .nc-card__rec {
+    animation: none !important;
+  }
+}

@@ -1,14 +1,46 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import type { Artwork } from "@/lib/artworks";
 import { ArchiveCard, categoryZh } from "./archive-card";
+import { CardDraw } from "./card-draw";
+
+/** Counts up/down to the new total, like an odometer. */
+function useRolling(target: number) {
+  const [value, setValue] = useState(target);
+  const from = useRef(target);
+  useEffect(() => {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      from.current = target;
+      setValue(target);
+      return;
+    }
+    const start = performance.now();
+    const a = from.current;
+    let frame = 0;
+    const step = (t: number) => {
+      const k = Math.min(1, (t - start) / 650);
+      const v = Math.round(a + (target - a) * (1 - Math.pow(1 - k, 3)));
+      from.current = v;
+      setValue(v);
+      if (k < 1) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [target]);
+  return value;
+}
 const PAGE = 24;
 export function ArtArchive({ works }: { works: Artwork[] }) {
   const [category, setCategory] = useState("All");
   const [search, setSearch] = useState("");
   const [photos, setPhotos] = useState(false);
   const [limit, setLimit] = useState(PAGE);
+  const [drawing, setDrawing] = useState(false);
+  const closeDraw = useCallback(() => setDrawing(false), []);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).has("draw")) setDrawing(true);
+  }, []);
   const categories = useMemo(
     () => ["All", ...new Set(works.map((w) => w.category))],
     [works],
@@ -35,8 +67,21 @@ export function ArtArchive({ works }: { works: Artwork[] }) {
   );
   const total = photos ? pictures.length : matched.length;
   const reset = () => setLimit(PAGE);
+  const shown = useRolling(total);
+  const q = search.trim();
+  const query =
+    "SELECT * FROM archive" +
+    (category !== "All" ? " WHERE type='" + category + "'" : "") +
+    (q ? (category !== "All" ? " AND" : " WHERE") + " text~'" + q + "'" : "") +
+    ";";
+  const scope = [category !== "All" ? category : "", q].filter(Boolean).join(" / ");
   return (
     <>
+      <div className="nc-query" aria-hidden="true">
+        <span>&gt; {query}</span>
+        <b>→ {String(matched.length).padStart(4, "0")} ROWS</b>
+        <i className="nc-caret" />
+      </div>
       <div className="nc-archive-head">
         <div className="archive-tools">
           <div className="archive-filters">
@@ -65,6 +110,14 @@ export function ArtArchive({ works }: { works: Artwork[] }) {
               }}
             />
           </label>
+          <button
+            type="button"
+            className="nc-draw-button"
+            disabled={!matched.length}
+            onClick={() => setDrawing(true)}
+          >
+            ⟳ 抽一張 / DRAW
+          </button>
           <div className="nc-view" role="group" aria-label="瀏覽方式">
             <button
               aria-pressed={!photos}
@@ -87,7 +140,7 @@ export function ArtArchive({ works }: { works: Artwork[] }) {
           </div>
         </div>
         <p className="nc-counter" role="status">
-          {String(total).padStart(4, "0")}
+          {String(shown).padStart(4, "0")}
           <small>{photos ? "PHOTOGRAPHS" : "RECORDS"}</small>
         </p>
       </div>
@@ -128,6 +181,9 @@ export function ArtArchive({ works }: { works: Artwork[] }) {
         >
           LOAD MORE / 載入更多
         </button>
+      )}
+      {drawing && (
+        <CardDraw pool={matched} scope={scope} onClose={closeDraw} />
       )}
     </>
   );
