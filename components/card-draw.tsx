@@ -38,6 +38,9 @@ export function CardDraw({
       while (next.id === last.current)
         next = pool[Math.floor(Math.random() * pool.length)];
     last.current = next.id;
+    // start loading the photo now, so it is ready when the card turns
+    const photo = next.images[0];
+    if (photo) new Image().src = photo.preview || photo.src;
     setSeed(Math.floor(Math.random() * 2 ** 32));
     setPick(next);
     setRound((r) => r + 1);

@@ -118,7 +118,7 @@ export function CardFront({
       <div className="nc-card__photo">
         {image && (
           <img
-            src={large ? image.src : image.preview || image.src}
+            src={image.preview || image.src}
             alt={large ? image.alt || work.title : ""}
             loading={eager ? "eager" : "lazy"}
           />
